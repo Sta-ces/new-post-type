@@ -18,53 +18,55 @@ add_action('init', function(){
     if ( ! class_exists('ActionScheduler_Versions') ) {
         require_once get_plugin_dir() . 'librairies/action-scheduler/action-scheduler.php';
     }
-});
-
-add_action('init', function(){
     if ( ! get_option(NPT_REVISIONS_ENABLED) ) return;
-    if ( false === as_next_scheduled_action(NPT_REVISIONS_HOOK) ) {
+    if ( ! as_has_scheduled_action(NPT_REVISIONS_HOOK) ) {
         as_schedule_recurring_action( strtotime('tomorrow', current_time('timestamp')), DAY_IN_SECONDS, NPT_REVISIONS_HOOK );
     }
 });
 
 add_action('npt_revisions_cleanup', __NAMESPACE__ . '\run_cleanup');
 
+add_action('init', function(){
+    $revisions_settings = new CustomSettings(
+        'npt_revisions',
+        __('Automatic Reviews'),
+        'writing'
+    );
+    
+    $revisions_settings->add_fields([
+        [
+            'name'     => NPT_REVISIONS_ENABLED,
+            'title'    => __('Automatic clean'),
+            'type'     => 'checkbox',
+            'label'    => __('Delete excess reviews'),
+            'container_style' => "flex-direction: row-reverse; justify-content: start; align-items: center; gap: 5px; margin: 0;"
+        ],
+        [
+            'name'     => NPT_REVISIONS_LIMIT,
+            'title'    => __('Reviews to Keep'),
+            'type'     => 'number',
+            'default'  => 20,
+            'attr'     => [ 'min' => '1' ],
+            'container_style' => "max-width: 150px; margin: 0;"
+        ],
+        [
+            'name'     => NPT_REVISIONS_POST_TYPES,
+            'title'    => __('Types of Content Covered'),
+            'type'     => 'multicheck',
+            'options'  => npt_revisions_ui_post_types(),
+            'adddefaultoption' => false,
+            'container_style' => "margin: 0;"
+        ],
+    ]);
+}, 100);
+
 add_filter('sanitize_option_'.NPT_REVISIONS_LIMIT, fn($v) => max(1, (int) $v));
 add_filter('sanitize_option_'.NPT_REVISIONS_POST_TYPES, fn($v) => array_map('sanitize_key', (array) $v));
-
-$revisions_settings = new CustomSettings(
-    'npt_revisions',
-    __('Automatic Reviews'),
-    'writing'
-);
-
-$revisions_settings->add_fields([
-    [
-        'name'     => NPT_REVISIONS_ENABLED,
-        'title'    => __('Automatic clean'),
-        'type'     => 'checkbox',
-        'label'    => __('Delete excess reviews'),
-    ],
-    [
-        'name'     => NPT_REVISIONS_LIMIT,
-        'title'    => __('Reviews to Keep'),
-        'type'     => 'number',
-        'default'  => 15,
-        'attr'     => [ 'min' => '1' ],
-    ],
-    [
-        'name'     => NPT_REVISIONS_POST_TYPES,
-        'title'    => __('Types of Content Covered'),
-        'type'     => 'multicheck',
-        'options'  => npt_revisions_ui_post_types(),
-        'adddefaultoption' => false
-    ],
-]);
 
 function npt_revisions_ui_post_types(): array {
     $excluded = ['attachment', 'navigation_menu', 'wp_block', 'wp_template', 'wp_template_part'];
     $options  = [];
-    foreach ( get_post_types(['show_ui' => true], 'objects') as $pt ) {
+    foreach ( get_post_types(['public' => true, 'show_ui' => true], 'objects') as $pt ) {
         if ( in_array($pt->name, $excluded, true) ) continue;
         $options[ $pt->name ] = $pt->labels->name;
     }

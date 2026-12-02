@@ -25,8 +25,9 @@ if(!class_exists('\StacesBuilder\Inc\CustomFields\FieldRenderer')){
                     if ( $is_add_default_option && !array_key_exists( '0', $options ) ) {
                         $options = [0 => "---"] + $options;
                     }
+                    $container_style = isset($field['container_style']) ? $field['container_style'] : "";
 
-                    echo "<div style='display:flex;flex-direction:column;flex-wrap:wrap;margin-bottom:1em;'>";
+                    echo "<div style='display:flex;flex-direction:column;flex-wrap:wrap;margin-bottom:1em;".$container_style."'>";
                     if($field_label) echo '<label for="' . esc_attr($field_key) . '">' . esc_html(__($field_label)) . ($isrequired ? "<span style='color:var(--wp--preset--color--vivid-red);padding-left:5px;'>*</span>" : "") . '</label>';
                     
                     switch ($field_type) {
@@ -83,12 +84,14 @@ if(!class_exists('\StacesBuilder\Inc\CustomFields\FieldRenderer')){
                             echo '<div class="datepicker input-group date form-group" id="datepicker"><input class="form-control" type="text" value="' . esc_attr($value) . '" id="' . esc_attr($field_key) . '" name="' . esc_attr($field_key) . '" placeholder="'.esc_attr($field_placeholder).'" ' . esc_attr($isrequired ? "required" : "") . ' /><span class="input-group-addon"></span></div>';
                             break;
                         case "multicheck":
-                            $values = (array) $value;
-                            foreach ( $options as $option_value => $option_label ) {
-                                echo '<label style="display:inline-block;margin-right:1em;">'
-                                    . '<input type="checkbox" name="' . esc_attr($field_key) . '[]" value="' . esc_attr($option_value) . '" '
-                                    . checked( in_array($option_value, $values, true), true, false ) . ' /> '
-                                    . esc_html($option_label) . '</label>';
+                            if (isset($options)) {
+                                $values = (array) $value;
+                                foreach ( $options as $option_value => $option_label ) {
+                                    echo '<label style="display:inline-block;margin-right:1em;">'
+                                        . '<input type="checkbox" name="' . esc_attr($field_key) . '[]" value="' . esc_attr($option_value) . '" '
+                                        . checked( in_array($option_value, $values, true), true, false ) . ' /> '
+                                        . esc_html($option_label) . '</label>';
+                                }
                             }
                             break;
                         default:

@@ -39,7 +39,12 @@ add_action('init', function(){
 }, 1000);
 
 
-add_action('npt_setup', function(){
-    $npt_test = new NewPostType(TEST_POSTTYPE, "Test");
-    $npt_test->run();
+add_action('npt-setup', function(){
+    /*$npt_test = new NewPostType("test_postype", "Test");
+    $npt_test->run([[
+        "name" => "multichecker",
+        "label" => "Multi Checkers",
+        "type" => "multicheck",
+        "options" => [ "hello" => "Hello", "bonjour" => "Bonjour", "hola" => "Hola" ]
+    ]]);*/
 });
