@@ -12,9 +12,16 @@
 if (!defined('ABSPATH')) { exit; }
 
 // Plugin activation
-register_activation_hook(__FILE__, function(){ update_option('stacesbuilder_npt_activated', true); });
+register_activation_hook(__FILE__, function(){
+    update_option('stacesbuilder_npt_activated', true);
+});
 // Deactivating the plugin
-register_deactivation_hook(__FILE__, function(){ delete_option('stacesbuilder_npt_activated'); });
+register_deactivation_hook(__FILE__, function(){
+    if ( function_exists('as_unschedule_all_actions') ) {
+        as_unschedule_all_actions( NPT_REVISIONS_HOOK );
+    }
+    delete_option('stacesbuilder_npt_activated');
+});
 
 require_once(__DIR__.'/custom-fields/custom-fields-manager.php');
 require_once(__DIR__.'/new-post-type/cpt-registry.php');

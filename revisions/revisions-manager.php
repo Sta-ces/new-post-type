@@ -5,9 +5,29 @@ use StacesBuilder\Inc\CustomFields\CustomSettings;
 
 if (!defined('ABSPATH')) { exit; }
 
-if ( ! defined('WP_POST_REVISIONS') && get_option('npt_revisions_enabled') ) {
-    define( 'WP_POST_REVISIONS', max( 1, (int) get_option('npt_revisions_limit', 15) ) );
+define('NPT_REVISIONS_HOOK', 'npt_revisions_cleanup');
+define('NPT_REVISIONS_ENABLED', 'npt_revisions_enabled');
+define('NPT_REVISIONS_LIMIT', 'npt_revisions_limit');
+define('NPT_REVISIONS_POST_TYPES', 'npt_revisions_post_types');
+
+if ( ! defined('WP_POST_REVISIONS') && get_option(NPT_REVISIONS_ENABLED) ) {
+    define( 'WP_POST_REVISIONS', max( 1, (int) get_option(NPT_REVISIONS_LIMIT, 15) ) );
 }
+
+add_action('init', function(){
+    if ( ! class_exists('ActionScheduler_Versions') ) {
+        require_once get_plugin_dir() . 'librairies/action-scheduler/action-scheduler.php';
+    }
+});
+
+add_action('init', function(){
+    if ( ! get_option(NPT_REVISIONS_ENABLED) ) return;
+    if ( false === as_next_scheduled_action(NPT_REVISIONS_HOOK) ) {
+        as_schedule_recurring_action( strtotime('tomorrow', current_time('timestamp')), DAY_IN_SECONDS, NPT_REVISIONS_HOOK );
+    }
+});
+
+add_action('npt_revisions_cleanup', __NAMESPACE__ . '\run_cleanup');
 
 $revisions_settings = new CustomSettings(
     'npt_revisions',
@@ -17,21 +37,21 @@ $revisions_settings = new CustomSettings(
 
 $revisions_settings->add_fields([
     [
-        'name'     => 'npt_revisions_enabled',
-        'title'    => 'Nettoyage automatique',
+        'name'     => NPT_REVISIONS_ENABLED,
+        'title'    => __('Automatic clean'),
         'type'     => 'checkbox',
         'label'    => __('Delete excess reviews'),
     ],
     [
-        'name'     => 'npt_revisions_limit',
+        'name'     => NPT_REVISIONS_LIMIT,
         'title'    => __('Reviews to Keep'),
         'type'     => 'number',
         'default'  => 15,
         'attr'     => [ 'min' => '1' ],
     ],
     [
-        'name'     => 'npt_revisions_post_types',
-        'title'    => 'Types de contenu concernés',
+        'name'     => NPT_REVISIONS_POST_TYPES,
+        'title'    => __('Types of Content Covered'),
         'type'     => 'multicheck',
         'options'  => npt_revisions_ui_post_types(),
     ],
@@ -45,4 +65,19 @@ function npt_revisions_ui_post_types(): array {
         $options[ $pt->name ] = $pt->labels->name;
     }
     return $options;
+}
+
+function run_cleanup(): void {
+    $post_types = (array) get_option(NPT_REVISIONS_POST_TYPES, []);
+    $limit      = max(1, (int) get_option(NPT_REVISIONS_LIMIT, 15));
+
+    foreach ( $post_types as $pt ) {
+        $posts = get_posts([ 'post_type' => $pt, 'post_status' => 'any', 'fields' => 'ids', 'posts_per_page' => -1 ]);
+        foreach ( $posts as $post_id ) {
+            $revisions = wp_get_post_revisions( $post_id, [ 'check_enabled' => false ] );
+            foreach ( array_slice( $revisions, $limit ) as $revision ) {
+                wp_delete_post_revision( $revision->ID );
+            }
+        }
+    }
 }
