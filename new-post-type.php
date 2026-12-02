@@ -37,14 +37,3 @@ add_action('after_setup_theme', function(){
 add_action('init', function(){
     if(has_action('cfm-setup')) do_action('cfm-setup');
 }, 1000);
-
-
-add_action('npt-setup', function(){
-    /*$npt_test = new NewPostType("test_postype", "Test");
-    $npt_test->run([[
-        "name" => "multichecker",
-        "label" => "Multi Checkers",
-        "type" => "multicheck",
-        "options" => [ "hello" => "Hello", "bonjour" => "Bonjour", "hola" => "Hola" ]
-    ]]);*/
-});
