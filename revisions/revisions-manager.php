@@ -29,6 +29,9 @@ add_action('init', function(){
 
 add_action('npt_revisions_cleanup', __NAMESPACE__ . '\run_cleanup');
 
+add_filter('sanitize_option_'.NPT_REVISIONS_LIMIT, fn($v) => max(1, (int) $v));
+add_filter('sanitize_option_'.NPT_REVISIONS_POST_TYPES, fn($v) => array_map('sanitize_key', (array) $v));
+
 $revisions_settings = new CustomSettings(
     'npt_revisions',
     __('Automatic Reviews'),

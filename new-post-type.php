@@ -3,7 +3,7 @@
  * Plugin Name: NewPostType
  * Plugin URI: https://atelier.staces.be/
  * Description: Dev tools to create easily a new post type with custom fields
- * Version: 3.3.4
+ * Version: 3.4.0
  * Author: Cedric Staces
  * Author URI: https://staces.be/
  * Text Domain: staces-builder-theme
