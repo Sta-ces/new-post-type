@@ -57,6 +57,7 @@ $revisions_settings->add_fields([
         'title'    => __('Types of Content Covered'),
         'type'     => 'multicheck',
         'options'  => npt_revisions_ui_post_types(),
+        'adddefaultoption' => false
     ],
 ]);
 

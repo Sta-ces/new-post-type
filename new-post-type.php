@@ -11,6 +11,8 @@
 
 if (!defined('ABSPATH')) { exit; }
 
+use StacesBuilder\Inc\NPT\NewPostType;
+
 // Plugin activation
 register_activation_hook(__FILE__, function(){
     update_option('stacesbuilder_npt_activated', true);
@@ -26,7 +28,7 @@ register_deactivation_hook(__FILE__, function(){
 require_once(__DIR__.'/custom-fields/custom-fields-manager.php');
 require_once(__DIR__.'/new-post-type/cpt-registry.php');
 require_once(__DIR__.'/new-post-type/setups.php');
-//require_once(__DIR__.'/revisions/revisions-manager.php');
+require_once(__DIR__.'/revisions/revisions-manager.php');
 require_once(__DIR__.'/new-post-type/npt.php');
 
 add_action('after_setup_theme', function(){
@@ -35,3 +37,9 @@ add_action('after_setup_theme', function(){
 add_action('init', function(){
     if(has_action('cfm-setup')) do_action('cfm-setup');
 }, 1000);
+
+
+add_action('npt_setup', function(){
+    $npt_test = new NewPostType(TEST_POSTTYPE, "Test");
+    $npt_test->run();
+});

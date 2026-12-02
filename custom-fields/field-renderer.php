@@ -21,7 +21,8 @@ if(!class_exists('\StacesBuilder\Inc\CustomFields\FieldRenderer')){
                     $isrequired = isset($field['isrequired']) ? boolval($field['isrequired']) : false;
                     $options = isset($field['options'])?$field['options']:[];
                     $attr = isset($field['attr']) && is_array($field['attr']) ? implode(" ", array_map(function(string $k, mixed $v):string{ return "{$k}='{$v}'"; }, array_keys($field['attr']), array_values($field['attr']))) : "";
-                    if ( ! array_key_exists( '0', $options ) ) {
+                    $is_add_default_option = isset($field['adddefaultoption']) ? boolval($field['adddefaultoption']) : true;
+                    if ( $is_add_default_option && !array_key_exists( '0', $options ) ) {
                         $options = [0 => "---"] + $options;
                     }
 
