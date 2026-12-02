@@ -29,7 +29,7 @@ add_action('npt_revisions_cleanup', __NAMESPACE__ . '\run_cleanup');
 add_action('init', function(){
     $revisions_settings = new CustomSettings(
         'npt_revisions',
-        __('Automatic Reviews'),
+        __('Automatic Versions Remover'),
         'writing'
     );
     
@@ -38,12 +38,12 @@ add_action('init', function(){
             'name'     => NPT_REVISIONS_ENABLED,
             'title'    => __('Automatic clean'),
             'type'     => 'checkbox',
-            'label'    => __('Delete excess reviews'),
+            'label'    => __('Delete excess versions'),
             'container_style' => "flex-direction: row-reverse; justify-content: start; align-items: center; gap: 5px; margin: 0;"
         ],
         [
             'name'     => NPT_REVISIONS_LIMIT,
-            'title'    => __('Reviews to Keep'),
+            'title'    => __('Versions to Keep'),
             'type'     => 'number',
             'default'  => 20,
             'attr'     => [ 'min' => '1' ],
