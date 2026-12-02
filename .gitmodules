@@ -1,0 +1,3 @@
+[submodule "librairies/action-scheduler"]
+	path = librairies/action-scheduler
+	url = https://github.com/woocommerce/action-scheduler.git

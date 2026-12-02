@@ -19,6 +19,7 @@ register_deactivation_hook(__FILE__, function(){ delete_option('stacesbuilder_np
 require_once(__DIR__.'/custom-fields/custom-fields-manager.php');
 require_once(__DIR__.'/new-post-type/cpt-registry.php');
 require_once(__DIR__.'/new-post-type/setups.php');
+//require_once(__DIR__.'/revisions/revisions-manager.php');
 require_once(__DIR__.'/new-post-type/npt.php');
 
 add_action('after_setup_theme', function(){

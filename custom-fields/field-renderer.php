@@ -81,6 +81,15 @@ if(!class_exists('\StacesBuilder\Inc\CustomFields\FieldRenderer')){
                         case "dates":
                             echo '<div class="datepicker input-group date form-group" id="datepicker"><input class="form-control" type="text" value="' . esc_attr($value) . '" id="' . esc_attr($field_key) . '" name="' . esc_attr($field_key) . '" placeholder="'.esc_attr($field_placeholder).'" ' . esc_attr($isrequired ? "required" : "") . ' /><span class="input-group-addon"></span></div>';
                             break;
+                        case "multicheck":
+                            $values = (array) $value;
+                            foreach ( $options as $option_value => $option_label ) {
+                                echo '<label style="display:inline-block;margin-right:1em;">'
+                                    . '<input type="checkbox" name="' . esc_attr($field_key) . '[]" value="' . esc_attr($option_value) . '" '
+                                    . checked( in_array($option_value, $values, true), true, false ) . ' /> '
+                                    . esc_html($option_label) . '</label>';
+                            }
+                            break;
                         default:
                             echo '<input type="' . esc_attr($field_type) . '" id="' . esc_attr($field_key) . '" name="' . esc_attr($field_key) . '" value="' . esc_attr($value) . '" placeholder="'.esc_attr($field_placeholder).'" ' . esc_attr($isrequired ? "required" : "") . ' ' . esc_attr($attr) . ' />';
                     }
